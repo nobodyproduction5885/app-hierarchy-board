@@ -1,0 +1,57 @@
+@import './canvas-tokens.css';
+
+.react-canvas-section { min-width: 0; }
+.react-canvas-toolbar { display: flex; align-items: center; flex-wrap: wrap; gap: var(--nw-space-2); padding-block: var(--nw-space-3); }
+.react-canvas-toolbar [aria-pressed="true"] { outline: 2px solid var(--nw-color-action-primary); outline-offset: 1px; }
+.canvas-zoom { min-width: 3.25rem; text-align: center; font-size: var(--nw-type-size-sm); }
+.canvas-help { display: flex; flex-wrap: wrap; align-items: flex-start; column-gap: var(--nw-space-4);
+  font-size: var(--nw-type-size-xs); margin-bottom: var(--nw-space-2); }
+.canvas-instructions { position: relative; }
+.canvas-instructions > summary { cursor: pointer; }
+.canvas-instructions > p { max-width: 42rem; margin: var(--nw-space-2) 0; }
+.react-canvas { position: relative; width: 100%; height: min(66vh, 46rem); min-height: 26rem; overflow: hidden; touch-action: none; user-select: none; border: 1px solid var(--nw-color-border-default); border-radius: var(--nw-radius-lg); background-color: var(--nw-color-surface-secondary); background-image: radial-gradient(var(--nw-color-border-default) 1px, transparent 1px); }
+.react-canvas.pan-mode { cursor: grab; }
+.react-canvas.panning { cursor: grabbing; }
+.react-canvas[aria-busy="true"] { cursor: wait; }
+.canvas-world { position: absolute; left: 0; top: 0; width: 0; height: 0; transform-origin: 0 0; }
+.canvas-node { position: absolute; touch-action: none; --canvas-tone: var(--canvas-tone-slate); }
+.canvas-color-blue { --canvas-tone: var(--canvas-tone-blue); }
+.canvas-color-violet { --canvas-tone: var(--canvas-tone-violet); }
+.canvas-color-teal { --canvas-tone: var(--canvas-tone-teal); }
+.canvas-color-amber { --canvas-tone: var(--canvas-tone-amber); }
+.canvas-color-rose { --canvas-tone: var(--canvas-tone-rose); }
+.canvas-color-slate { --canvas-tone: var(--canvas-tone-slate); }
+.canvas-container { border: 1px solid color-mix(in srgb, var(--canvas-tone) 50%, var(--nw-color-border-default)); border-radius: 11px; background: color-mix(in srgb, var(--canvas-tone) 7%, var(--nw-color-surface-primary)); }
+.canvas-category-header { position: relative; display: flex; align-items: center; height: 56px; border-bottom: 1px solid color-mix(in srgb, var(--canvas-tone) 25%, var(--nw-color-border-default)); border-radius: 10px 10px 0 0; background: color-mix(in srgb, var(--canvas-tone) 14%, var(--nw-color-surface-primary)); z-index: 2; }
+.canvas-category-handle, .canvas-item-handle { height: 100%; padding-inline: var(--canvas-handle-inset); cursor: grab; }
+.canvas-category-handle { display: flex; flex: 1; min-width: 0; flex-direction: column; justify-content: center; padding-block: 8px; }
+.canvas-category-handle > span { font-size: 14px; font-weight: var(--nw-type-weight-semibold); }
+.canvas-category-handle > span, .canvas-category-handle > code, .canvas-item-handle > span, .canvas-item-handle > code { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.canvas-category-handle > code, .canvas-item-handle > code { display: none; }
+/* IDs are preserved in aria-label, service data and Advanced details. */
+.canvas-category-count, .canvas-collapse { flex: none; margin-right: var(--canvas-control-gap); }
+.canvas-category-count { color: var(--nw-color-text-secondary); font-size: 11px; }
+.canvas-collapse { width: 30px; height: 30px; padding: 0; border: 1px solid var(--nw-color-border-default); border-radius: 6px; background: var(--nw-color-surface-primary); color: var(--nw-color-text-primary); }
+.canvas-children { position: absolute; inset: 0; pointer-events: none; }
+.canvas-children > .canvas-node { pointer-events: auto; }
+.canvas-item { width: 282px; height: 40px; border: 1px solid color-mix(in srgb, var(--canvas-tone) 55%, var(--nw-color-border-default)); border-radius: 22px; background: var(--nw-color-surface-primary); z-index: 3; }
+.canvas-item-handle { padding-block: 3px; font-size: 12px; line-height: 15px; }
+.canvas-item-handle > span { font-weight: var(--nw-type-weight-medium); }
+.canvas-node.selected { outline: 2px solid var(--nw-color-action-primary); outline-offset: 3px; }
+.canvas-node.drop-target { outline: 3px dashed var(--nw-color-action-primary); outline-offset: 6px; }
+.react-canvas.sidebar-drop-valid { border-color: var(--nw-color-action-primary); }
+.react-canvas.sidebar-drop-invalid { cursor: not-allowed; border-style: dashed; }
+.canvas-node.sidebar-drop-target { outline: 3px dashed var(--nw-color-action-primary); outline-offset: 5px; }
+.canvas-sidebar-drop-hint { position: absolute; left: var(--nw-space-3); bottom: var(--nw-space-3);
+  max-width: calc(100% - 2 * var(--nw-space-3)); padding: var(--nw-space-2) var(--nw-space-3);
+  border: 1px solid var(--nw-color-border-default); border-radius: var(--nw-radius-md);
+  background: var(--nw-color-surface-primary); color: var(--nw-color-text-primary);
+  font-size: var(--nw-type-size-sm); pointer-events: none; z-index: 300; }
+.canvas-node.dragging { z-index: 100; box-shadow: var(--canvas-drag-shadow); }
+.canvas-node.dragging [data-drag-handle] { cursor: grabbing; }
+.canvas-node.dimmed { opacity: var(--canvas-dimmed-opacity); }
+.canvas-node.dimmed .canvas-node.dimmed { opacity: 1; }
+.canvas-resize { position: absolute; right: var(--canvas-grip-inset); bottom: var(--canvas-grip-inset); width: var(--canvas-grip-size); height: var(--canvas-grip-size); border-right: 3px solid var(--canvas-tone); border-bottom: 3px solid var(--canvas-tone); border-bottom-right-radius: 5px; cursor: nwse-resize; z-index: 5; }
+.canvas-marquee { position: absolute; pointer-events: none; z-index: 200; border: 1px solid var(--nw-color-action-primary); background: color-mix(in srgb, var(--nw-color-action-primary) 12%, transparent); }
+.canvas-empty { position: absolute; left: 50%; top: 40%; transform: translate(-50%, -50%); width: min(90%, 25rem); text-align: center; color: var(--nw-color-text-secondary); pointer-events: none; }
+@media (max-width: 48rem) { .react-canvas { min-height: 25rem; height: 60vh; } }

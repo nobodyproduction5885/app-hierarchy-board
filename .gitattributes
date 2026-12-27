@@ -1,0 +1,12 @@
+# Auto detect text files and perform LF normalization
+* text=auto
+.gitattributes text eol=lf
+# Product hashes describe exact bytes on every checkout, including Windows.
+dist/** text eol=lf
+# These producer receipts and crosswalk plans are pinned by their raw SHA-256 bytes.
+# Windows core.autocrlf must never rewrite their LF line endings.
+tests/fixtures/repository-crosswalk/** text eol=lf
+react/index.html text eol=lf
+src/assets/icon.svg text eol=lf
+# Tauri writes the native manifest with LF when preparing a Windows build.
+src-tauri/Cargo.toml text eol=lf

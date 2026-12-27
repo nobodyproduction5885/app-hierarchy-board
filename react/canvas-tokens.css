@@ -1,0 +1,17 @@
+/* App-owned canvas roles. Node colors are identities, not shared status colors.
+   Geometry stays in world pixels to agree with the existing canvas projection;
+   rem-based control/spacing tokens would change it when the root font changes. */
+.react-canvas {
+  --canvas-tone-blue: #4878c4;
+  --canvas-tone-violet: #9571c0;
+  --canvas-tone-teal: #40967f;
+  --canvas-tone-amber: #b58b37;
+  --canvas-tone-rose: #b66d90;
+  --canvas-tone-slate: #71829c;
+  --canvas-handle-inset: 14px;
+  --canvas-control-gap: 10px;
+  --canvas-grip-inset: 3px;
+  --canvas-grip-size: 20px;
+  --canvas-drag-shadow: 0 8px 25px #0002;
+  --canvas-dimmed-opacity: .3;
+}

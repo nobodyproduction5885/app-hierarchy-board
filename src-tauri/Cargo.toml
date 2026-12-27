@@ -1,0 +1,23 @@
+[package]
+name = "hierarchy-board"
+version = "0.1.0"
+edition = "2021"
+description = "Local-first hierarchy editor"
+license-file = "../LICENSE"
+
+[lib]
+name = "hierarchy_board_lib"
+crate-type = ["staticlib", "cdylib", "rlib"]
+
+[build-dependencies]
+tauri-build = { version = "2", features = [] }
+
+[dependencies]
+tauri = { version = "2", features = [] }
+tauri-plugin-dialog = "2"
+tauri-plugin-single-instance = "2"
+serde = { version = "1", features = ["derive"] }
+# Owner RPC JSON must round-trip object-key order through Rust; the established
+# JS service uses exact serialized source/identity comparisons.
+serde_json = { version = "1", features = ["preserve_order"] }
+reqwest = { version = "0.12", default-features = false, features = ["json"] }

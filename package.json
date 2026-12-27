@@ -1,0 +1,57 @@
+{
+  "name": "app-hierarchy-board",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Local-first visual hierarchy editor with Tauri 2 and approval-gated MCP",
+  "type": "module",
+  "license": "SEE LICENSE IN LICENSE",
+  "engines": {
+    "node": ">=22.16.0"
+  },
+  "scripts": {
+    "dev": "vite --config vite.react.config.ts",
+    "dev:web": "vite --config vite.react.config.ts --open",
+    "start": "node scripts/serve.mjs",
+    "start:connected": "node runtime/server.mjs --open",
+    "build": "node scripts/build.mjs",
+    "build:web": "node scripts/build.mjs",
+    "dev:desktop": "node scripts/desktop.mjs dev",
+    "build:desktop": "node scripts/desktop.mjs build",
+    "test": "node --test tests/*.test.mjs",
+    "test:browser": "npm run test:react",
+    "test:native:windows": "node tests/windows/run.mjs",
+    "verify": "node scripts/verify.mjs",
+    "doctor": "node scripts/doctor.mjs",
+    "mcp": "node runtime/mcp.mjs",
+    "dev:react": "vite --config vite.react.config.ts",
+    "build:react": "node scripts/build.mjs",
+    "preview:react": "vite preview --config vite.react.config.ts",
+    "typecheck": "tsc --project tsconfig.react.json",
+    "test:parity": "node --test tests/parity.test.mjs",
+    "test:react": "node --test tests/react/build.test.mjs && playwright test --config playwright.react.config.ts",
+    "operator": "node scripts/operator.mjs",
+    "test:operator": "node --test tests/operator.test.mjs",
+    "test:operator:e2e": "node --test tests/operator-cli-e2e.test.mjs",
+    "test:review-policy-baseline": "node --test tests/review-policy-baseline.test.mjs",
+    "test:review-policy": "node --test tests/review-policy-baseline.test.mjs tests/review-policy.test.mjs",
+    "test:browser:review-policy": "playwright test --config playwright.react.config.ts tests/react/review-policy.spec.ts"
+  },
+  "devDependencies": {
+    "@playwright/test": "1.63.0",
+    "@tauri-apps/cli": "2.11.4",
+    "@types/node": "24.19.0",
+    "@types/react": "19.3.0",
+    "@types/react-dom": "19.3.0",
+    "@vitejs/plugin-react": "6.1.1",
+    "typescript": "7.0.2",
+    "vite": "8.3.3"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "1.32.0",
+    "@nobodyworld/ui-icons": "file:vendor/ui-icons",
+    "@nobodyworld/ui-react": "file:vendor/ui-react",
+    "@nobodyworld/ui-tokens": "file:vendor/ui-tokens",
+    "react": "19.3.0",
+    "react-dom": "19.3.0"
+  }
+}

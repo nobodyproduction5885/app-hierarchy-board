@@ -1,0 +1,14 @@
+{
+  "$schema": "../gen/schemas/desktop-schema.json",
+  "identifier": "main-capability",
+  "description": "Only bundled content in the local main window may invoke the three fixed owner-bridge commands. No remote origins, generic shell or arbitrary filesystem permissions.",
+  "windows": [
+    "main"
+  ],
+  "permissions": [
+    "core:default",
+    "allow-runtime-info",
+    "allow-runtime-request",
+    "allow-save-document"
+  ]
+}

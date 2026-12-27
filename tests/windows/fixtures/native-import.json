@@ -1,0 +1,10 @@
+[
+  {"id":"tools","name":"Developer tools","kind":"container","color":"blue","children":[
+    {"id":"repo-toolkit","name":"demo-build-tools","tags":["PowerShell"]},
+    {"id":"repo-packages","name":"demo-library"}
+  ]},
+  {"id":"apps","name":"Applications","kind":"container","color":"teal","children":[
+    {"id":"planning","name":"Planning","children":[{"id":"repo-planner","name":"demo-calendar"}]},
+    {"id":"repo-vault","name":"demo-notebook"}
+  ]}
+]

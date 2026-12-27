@@ -1,0 +1,30 @@
+{
+  "board": {
+    "formatVersion": 1,
+    "id": "board-parity",
+    "name": "Parity fixture",
+    "revision": 0,
+    "profile": { "kind": "native" },
+    "nodes": [
+      { "id": "planning", "kind": "container", "label": "Planning", "parentId": null, "data": { "purpose": "plan" } },
+      { "id": "nested", "kind": "container", "label": "Nested", "parentId": "planning", "data": {} },
+      { "id": "delivery", "kind": "container", "label": "Delivery", "parentId": null, "data": { "purpose": "ship" } },
+      { "id": "alpha", "kind": "item", "label": "Same label", "parentId": "nested", "data": { "source": "alpha" }, "notes": "Fixture notes", "tags": ["fixture"] },
+      { "id": "beta", "kind": "item", "label": "Same label", "parentId": "planning", "data": { "source": "beta" } },
+      { "id": "loose", "kind": "item", "label": "<img src=x onerror=alert(1)>", "parentId": null, "data": {} }
+    ],
+    "layout": {
+      "planning": { "x": 20, "y": 20, "width": 400, "height": 420 },
+      "nested": { "x": 20, "y": 80, "width": 330, "height": 210 },
+      "delivery": { "x": 500, "y": 20, "width": 400, "height": 420 },
+      "alpha": { "x": 20, "y": 80 },
+      "beta": { "x": 20, "y": 330 },
+      "loose": { "x": 950, "y": 80 }
+    }
+  },
+  "summary": { "id": "board-parity", "name": "Parity fixture", "revision": 0, "items": 3, "categories": 3, "unsorted": 1, "agentAccess": false },
+  "move": { "type": "move", "ids": ["alpha"], "parentId": "delivery" },
+  "movedParents": { "planning": null, "nested": "planning", "delivery": null, "alpha": "delivery", "beta": "planning", "loose": null },
+  "merge": { "type": "merge", "sourceId": "planning", "targetId": "delivery" },
+  "mergedParents": { "nested": "delivery", "delivery": null, "alpha": "nested", "beta": "delivery", "loose": null }
+}

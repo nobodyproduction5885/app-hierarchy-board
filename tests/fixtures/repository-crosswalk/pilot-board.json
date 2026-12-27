@@ -1,0 +1,78 @@
+{
+  "formatVersion": 1,
+  "id": "board-identity-pilot",
+  "name": "Synthetic repository crosswalk",
+  "revision": 7,
+  "profile": {
+    "kind": "auto",
+    "labelField": "name",
+    "idField": "id",
+    "parentField": "parentId",
+    "childrenField": "children"
+  },
+  "nodes": [
+    {
+      "id": "category",
+      "kind": "container",
+      "label": "My collection",
+      "parentId": null,
+      "color": "blue",
+      "data": {
+        "localOnly": true
+      },
+      "notes": "Synthetic category",
+      "tags": [
+        "local-group"
+      ]
+    },
+    {
+      "id": "repo-card",
+      "kind": "item",
+      "label": "My repository card",
+      "parentId": "category",
+      "color": "teal",
+      "data": {
+        "localValue": {
+          "preserve": [
+            1,
+            2,
+            3
+          ]
+        }
+      },
+      "notes": "Local note remains local",
+      "tags": [
+        "personal",
+        "NW-TAG-0002"
+      ]
+    },
+    {
+      "id": "generic-card",
+      "kind": "item",
+      "label": "Nobodyworld/synthetic-repo",
+      "parentId": null,
+      "color": "slate",
+      "data": {
+        "ordinary": true
+      },
+      "notes": "Matching a name does not bind this node",
+      "tags": []
+    }
+  ],
+  "layout": {
+    "category": {
+      "x": 40,
+      "y": 60,
+      "width": 350,
+      "height": 200
+    },
+    "repo-card": {
+      "x": 20,
+      "y": 70
+    },
+    "generic-card": {
+      "x": 450,
+      "y": 120
+    }
+  }
+}

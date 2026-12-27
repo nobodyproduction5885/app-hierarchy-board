@@ -1,0 +1,369 @@
+{
+  "formatVersion": 1,
+  "id": "board-example",
+  "name": "Repository landscape",
+  "revision": 0,
+  "profile": {
+    "kind": "auto",
+    "labelField": "name",
+    "idField": "id",
+    "parentField": "parentId",
+    "childrenField": "children"
+  },
+  "nodes": [
+    {
+      "id": "development",
+      "kind": "container",
+      "label": "Development tools",
+      "parentId": null,
+      "color": "blue",
+      "data": {},
+      "notes": "Example category. Rename or replace it with your own.",
+      "tags": []
+    },
+    {
+      "id": "example-development-0",
+      "kind": "item",
+      "label": "demo-build-tools",
+      "parentId": "development",
+      "color": "blue",
+      "data": {
+        "example": true
+      },
+      "notes": "Example entry; not a live GitHub inventory.",
+      "tags": []
+    },
+    {
+      "id": "example-development-1",
+      "kind": "item",
+      "label": "demo-packager",
+      "parentId": "development",
+      "color": "blue",
+      "data": {
+        "example": true
+      },
+      "notes": "Example entry; not a live GitHub inventory.",
+      "tags": []
+    },
+    {
+      "id": "example-development-2",
+      "kind": "item",
+      "label": "demo-plugins",
+      "parentId": "development",
+      "color": "blue",
+      "data": {
+        "example": true
+      },
+      "notes": "Example entry; not a live GitHub inventory.",
+      "tags": []
+    },
+    {
+      "id": "example-development-3",
+      "kind": "item",
+      "label": "demo-library",
+      "parentId": "development",
+      "color": "blue",
+      "data": {
+        "example": true
+      },
+      "notes": "Example entry; not a live GitHub inventory.",
+      "tags": []
+    },
+    {
+      "id": "agents",
+      "kind": "container",
+      "label": "MCP & agents",
+      "parentId": null,
+      "color": "violet",
+      "data": {},
+      "notes": "Example category. Rename or replace it with your own.",
+      "tags": []
+    },
+    {
+      "id": "example-agents-0",
+      "kind": "item",
+      "label": "demo-forms",
+      "parentId": "agents",
+      "color": "violet",
+      "data": {
+        "example": true
+      },
+      "notes": "Example entry; not a live GitHub inventory.",
+      "tags": []
+    },
+    {
+      "id": "example-agents-1",
+      "kind": "item",
+      "label": "demo-checker",
+      "parentId": "agents",
+      "color": "violet",
+      "data": {
+        "example": true
+      },
+      "notes": "Example entry; not a live GitHub inventory.",
+      "tags": []
+    },
+    {
+      "id": "example-agents-2",
+      "kind": "item",
+      "label": "demo-index",
+      "parentId": "agents",
+      "color": "violet",
+      "data": {
+        "example": true
+      },
+      "notes": "Example entry; not a live GitHub inventory.",
+      "tags": []
+    },
+    {
+      "id": "example-agents-3",
+      "kind": "item",
+      "label": "demo-lessons",
+      "parentId": "agents",
+      "color": "violet",
+      "data": {
+        "example": true
+      },
+      "notes": "Example entry; not a live GitHub inventory.",
+      "tags": []
+    },
+    {
+      "id": "apps",
+      "kind": "container",
+      "label": "Applications",
+      "parentId": null,
+      "color": "teal",
+      "data": {},
+      "notes": "Example category. Rename or replace it with your own.",
+      "tags": []
+    },
+    {
+      "id": "example-apps-0",
+      "kind": "item",
+      "label": "demo-calendar",
+      "parentId": "apps",
+      "color": "teal",
+      "data": {
+        "example": true
+      },
+      "notes": "Example entry; not a live GitHub inventory.",
+      "tags": []
+    },
+    {
+      "id": "example-apps-1",
+      "kind": "item",
+      "label": "demo-notebook",
+      "parentId": "apps",
+      "color": "teal",
+      "data": {
+        "example": true
+      },
+      "notes": "Example entry; not a live GitHub inventory.",
+      "tags": []
+    },
+    {
+      "id": "example-apps-2",
+      "kind": "item",
+      "label": "demo-glossary",
+      "parentId": "apps",
+      "color": "teal",
+      "data": {
+        "example": true
+      },
+      "notes": "Example entry; not a live GitHub inventory.",
+      "tags": []
+    },
+    {
+      "id": "example-apps-3",
+      "kind": "item",
+      "label": "demo-tasks",
+      "parentId": "apps",
+      "color": "teal",
+      "data": {
+        "example": true
+      },
+      "notes": "Example entry; not a live GitHub inventory.",
+      "tags": []
+    },
+    {
+      "id": "websites",
+      "kind": "container",
+      "label": "Websites",
+      "parentId": null,
+      "color": "amber",
+      "data": {},
+      "notes": "Example category. Rename or replace it with your own.",
+      "tags": []
+    },
+    {
+      "id": "example-websites-0",
+      "kind": "item",
+      "label": "demo-website",
+      "parentId": "websites",
+      "color": "amber",
+      "data": {
+        "example": true
+      },
+      "notes": "Example entry; not a live GitHub inventory.",
+      "tags": []
+    },
+    {
+      "id": "example-websites-1",
+      "kind": "item",
+      "label": "Personal site",
+      "parentId": "websites",
+      "color": "amber",
+      "data": {
+        "example": true
+      },
+      "notes": "Example entry; not a live GitHub inventory.",
+      "tags": []
+    },
+    {
+      "id": "example-websites-2",
+      "kind": "item",
+      "label": "Learning resources",
+      "parentId": "websites",
+      "color": "amber",
+      "data": {
+        "example": true
+      },
+      "notes": "Example entry; not a live GitHub inventory.",
+      "tags": []
+    },
+    {
+      "id": "example-unsorted-0",
+      "kind": "item",
+      "label": "demo-world",
+      "parentId": null,
+      "color": "slate",
+      "data": {
+        "example": true
+      },
+      "notes": "Example entry; not a live GitHub inventory.",
+      "tags": []
+    },
+    {
+      "id": "example-unsorted-1",
+      "kind": "item",
+      "label": "demo-design",
+      "parentId": null,
+      "color": "slate",
+      "data": {
+        "example": true
+      },
+      "notes": "Example entry; not a live GitHub inventory.",
+      "tags": []
+    },
+    {
+      "id": "example-unsorted-2",
+      "kind": "item",
+      "label": "New project idea",
+      "parentId": null,
+      "color": "slate",
+      "data": {
+        "example": true
+      },
+      "notes": "Example entry; not a live GitHub inventory.",
+      "tags": []
+    }
+  ],
+  "layout": {
+    "development": {
+      "x": 40,
+      "y": 40,
+      "width": 350,
+      "height": 280
+    },
+    "example-development-0": {
+      "x": 20,
+      "y": 74
+    },
+    "example-development-1": {
+      "x": 20,
+      "y": 120
+    },
+    "example-development-2": {
+      "x": 20,
+      "y": 166
+    },
+    "example-development-3": {
+      "x": 20,
+      "y": 212
+    },
+    "agents": {
+      "x": 430,
+      "y": 40,
+      "width": 350,
+      "height": 280
+    },
+    "example-agents-0": {
+      "x": 20,
+      "y": 74
+    },
+    "example-agents-1": {
+      "x": 20,
+      "y": 120
+    },
+    "example-agents-2": {
+      "x": 20,
+      "y": 166
+    },
+    "example-agents-3": {
+      "x": 20,
+      "y": 212
+    },
+    "apps": {
+      "x": 40,
+      "y": 370,
+      "width": 350,
+      "height": 280
+    },
+    "example-apps-0": {
+      "x": 20,
+      "y": 74
+    },
+    "example-apps-1": {
+      "x": 20,
+      "y": 120
+    },
+    "example-apps-2": {
+      "x": 20,
+      "y": 166
+    },
+    "example-apps-3": {
+      "x": 20,
+      "y": 212
+    },
+    "websites": {
+      "x": 430,
+      "y": 370,
+      "width": 350,
+      "height": 280
+    },
+    "example-websites-0": {
+      "x": 20,
+      "y": 74
+    },
+    "example-websites-1": {
+      "x": 20,
+      "y": 120
+    },
+    "example-websites-2": {
+      "x": 20,
+      "y": 166
+    },
+    "example-unsorted-0": {
+      "x": 820,
+      "y": 100
+    },
+    "example-unsorted-1": {
+      "x": 820,
+      "y": 158
+    },
+    "example-unsorted-2": {
+      "x": 820,
+      "y": 216
+    }
+  }
+}
