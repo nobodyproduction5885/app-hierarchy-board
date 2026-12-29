@@ -25,8 +25,10 @@ Use Node 24.18 or a compatible later 24.x release and npm. See [package scripts]
 ```sh
 node scripts/verify-vendor.mjs
 npm ci --ignore-scripts
-npm run build
+npm run check:public
 ```
+
+Verifies the bundled files, builds the web app and tests the board, operator, review policy, runtime and service. Native Windows acceptance and repository integration fixtures are separate. This command uses the checked-out source and its declared dependencies. It needs no additional repository access.
 
 Run the vendor verifier before installation. The included install-links setting is part of the npm configuration.
 

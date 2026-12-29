@@ -9,6 +9,7 @@
     "node": ">=22.16.0"
   },
   "scripts": {
+    "check:public": "node scripts/verify-vendor.mjs && npm run build && node --test tests/choice-labels.test.mjs tests/core.test.mjs tests/lifecycle.test.mjs tests/operator.test.mjs tests/parity.test.mjs tests/public-data.test.mjs tests/review-policy.test.mjs tests/runtime.test.mjs tests/service.test.mjs tests/tag-choices.test.mjs tests/theme.test.mjs",
     "dev": "vite --config vite.react.config.ts",
     "dev:web": "vite --config vite.react.config.ts --open",
     "start": "node scripts/serve.mjs",
