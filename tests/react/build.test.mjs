@@ -122,5 +122,20 @@ test('React CSS resolves released/shared and app-owned tokens without override d
     assert.doesNotMatch(styles[i], /#[\da-f]{3,8}\b|\brgba?\(/i, 'literal colors/effects belong to the canvas semantic layer');
   }
   const pkg = JSON.parse(await read('../../package.json'));
-  for (const name of ['ui-tokens', 'ui-react', 'ui-icons']) assert.equal(pkg.dependencies[`@nobodyworld/${name}`], '0.1.0');
+  const lock = JSON.parse(await read('../../package-lock.json'));
+  for (const name of ['ui-tokens', 'ui-react', 'ui-icons']) {
+    const id = `@nobodyworld/${name}`;
+    const source = `file:vendor/${name}`;
+    const bundled = JSON.parse(await read(`../../vendor/${name}/package.json`));
+    const installed = JSON.parse(await read(`../../node_modules/${id}/package.json`));
+    assert.equal(pkg.dependencies[id], source);
+    assert.equal(lock.packages[''].dependencies[id], source);
+    assert.equal(lock.packages[`node_modules/${id}`].resolved, source);
+    assert.equal(lock.packages[`node_modules/${id}`].version, '0.1.0');
+    for (const manifest of [bundled, installed]) {
+      assert.equal(manifest.name, id);
+      assert.equal(manifest.version, '0.1.0');
+    }
+  }
+  execFileSync(process.execPath, ['scripts/verify-vendor.mjs'], { cwd: fileURLToPath(new URL('../../', import.meta.url)) });
 });
