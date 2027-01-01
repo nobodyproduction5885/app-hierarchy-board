@@ -10,3 +10,5 @@ react/index.html text eol=lf
 src/assets/icon.svg text eol=lf
 # Tauri writes the native manifest with LF when preparing a Windows build.
 src-tauri/Cargo.toml text eol=lf
+# The vendor verifier checks exact bytes from Git, including on Windows.
+vendor/** -text
