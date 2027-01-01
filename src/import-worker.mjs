@@ -1,6 +1,6 @@
-import { previewImport } from '../packages/core/import.mjs';
+import { previewImport, previewList } from '../packages/core/import.mjs';
 self.onmessage = event => { try {
-    const result = previewImport(event.data.text, event.data.profile, event.data.schemaText);
+    const result = event.data.list === true ? previewList(event.data.text, event.data.name) : previewImport(event.data.text, event.data.profile, event.data.schemaText);
     self.postMessage({ ok: true, result });
 }
 catch (error) {

@@ -1,4 +1,4 @@
-import { emptyBoard, validateBoard, safeJSON, fail, isRecord, validateId, tidyBoard, LIMITS, inspectJSON, clone } from './model.mjs';
+import { uid, validateLabel, emptyBoard, validateBoard, safeJSON, fail, isRecord, validateId, tidyBoard, LIMITS, inspectJSON, clone } from './model.mjs';
 import { checkSchema, validateSchemaData } from './schema.mjs';
 export const DEFAULT_PROFILE = Object.freeze({ kind: 'auto', rootPath: '', idField: 'id', labelField: 'name', parentField: 'parentId', childrenField: 'children', kindField: 'kind' });
 export function readPath(object, path) {
@@ -13,6 +13,35 @@ export function readPath(object, path) {
         current = current?.[key];
     }
     return current;
+}
+// A pasted list creates a new board only. Treat every line as a literal label,
+// including JSON-looking strings. Never derive identity from a label.
+export function previewList(text, name = '') {
+    if (typeof text !== 'string' || new TextEncoder().encode(text).length > LIMITS.bytes)
+        fail('SIZE_LIMIT', 'List exceeds the document size limit.');
+    const title = name.trim() || 'Imported list';
+    validateLabel(title);
+    const board = emptyBoard(title);
+    const seen = new Set();
+    let repeats = 0;
+    for (const match of text.matchAll(/[^\r\n]+/g)) {
+        const label = match[0].trim();
+        if (!label) continue;
+        const index = board.nodes.length;
+        if (index >= LIMITS.nodes) fail('NODE_LIMIT', 'Too many list items.');
+        validateLabel(label);
+        const id = uid('item');
+        board.nodes.push({ id, kind: 'item', label, parentId: null, data: {}, color: 'slate', notes: '', tags: [] });
+        // Keep source order and fit even the largest supported list in the canvas bounds.
+        board.layout[id] = { x: 60 + Math.floor(index / 50) * 360, y: 80 + (index % 50) * 50 };
+        if (seen.has(label)) repeats++;
+        seen.add(label);
+    }
+    if (!board.nodes.length) fail('EMPTY_LIST', 'Paste at least one item.');
+    validateBoard(board);
+    return { kind: 'board', board, profile: board.profile,
+        summary: `${title} · ${board.nodes.length} items in pasted order`,
+        warnings: repeats ? [`Repeated names kept as separate items: ${repeats}`] : [] };
 }
 export function previewImport(text, profile = {}, schemaText = '') {
     const raw = safeJSON(text);
@@ -105,16 +134,18 @@ export function normalizeImport(raw, mapping = DEFAULT_PROFILE) {
     }
     records.forEach(record => recordNode(record));
     // A referenced parent record is structurally a category even without a kind field.
-    if (kind === 'flat')
+    if (kind === 'flat') {
+        const byId = new Map(board.nodes.map(node => [node.id, node]));
         for (const n of board.nodes)
             if (n.parentId) {
-                const p = board.nodes.find(x => x.id === n.parentId);
+                const p = byId.get(n.parentId);
                 if (p && p.kind === 'item') {
                     p.kind = 'container';
                     p.color = 'blue';
                     board.layout[p.id] = { x: 0, y: 0, width: 350, height: 200 };
                 }
             }
+    }
     validateBoard(board);
     tidyBoard(board);
     return validateBoard(board);

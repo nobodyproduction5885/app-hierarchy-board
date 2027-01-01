@@ -1,0 +1,34 @@
+import { expect, test } from '@playwright/test';
+
+test('paste, page, invalidate stale approvals and reopen a separate board', async ({ page }) => {
+  await page.goto('/');
+  await page.getByRole('button', { name: 'Import JSON', exact: true }).click();
+  const approve = page.getByRole('button', { name: 'Approve import' });
+  const validate = page.getByRole('button', { name: 'Validate & preview' });
+  await page.getByLabel('JSON data', { exact: true }).fill('["Keep this draft"]');
+  await page.getByRole('button', { name: 'Paste a list' }).press('Enter');
+  const lines = page.getByLabel('One item per line');
+  await page.getByLabel('New board name').fill('Tree inventory');
+  await lines.fill('Oak\nAsh\nElm\nPine\nFir\nBirch\nSpruce\nMaple\nOak');
+  await validate.click();
+  const preview = page.getByRole('region', { name: 'Import preview' });
+  await expect(preview).toContainText('Repeated names kept as separate items: 1');
+  await preview.getByRole('button', { name: 'Next items' }).press('Enter');
+  await expect(preview).toContainText('Maple');
+  await expect(preview.getByRole('listitem')).toHaveCount(2);
+  await lines.fill('Oak\nMaple');
+  await expect(approve).toBeDisabled();
+  await validate.click();
+  await expect(approve).toBeEnabled();
+  await page.getByRole('button', { name: 'Back to JSON' }).click();
+  await expect(approve).toBeDisabled();
+  await expect(page.getByLabel('JSON data', { exact: true })).toHaveValue('["Keep this draft"]');
+  await page.getByRole('button', { name: 'Paste a list' }).click();
+  await validate.click();
+  await approve.click();
+  const heading = page.getByRole('heading', { name: 'Tree inventory', exact: true });
+  await expect(heading).toBeVisible();
+  await page.reload();
+  await expect(heading).toBeVisible();
+  await expect(page.getByRole('navigation', { name: 'Board views' }).getByRole('button', { name: /List\s*2/ })).toBeVisible();
+});

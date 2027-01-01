@@ -23,6 +23,9 @@ const fields = [
 const sizeError = 'JSON data and schema must each be no larger than 4 MiB. No changes were made.';
 function validationError(code: unknown) {
   if (code === 'SIZE_LIMIT') return sizeError;
+  if (code === 'INVALID_LABEL') return 'Use names between 1 and 240 characters. No changes were made.';
+  if (code === 'EMPTY_LIST') return 'Paste at least one item.';
+  if (code === 'NODE_LIMIT') return 'A board can contain up to 5,000 items and categories.';
   if (code === 'DUPLICATE_ID') return 'Duplicate IDs are not allowed. Give each record a unique ID. No changes were made.';
   if (['UNSUPPORTED_SCHEMA', 'EXTERNAL_REF', 'INVALID_SCHEMA', 'SCHEMA_LIMIT', 'SCHEMA_VALIDATION'].includes(String(code)))
     return 'The schema is unsupported or the source data does not match it. Use the supported subset and local #/ references only. No changes were made.';
@@ -36,6 +39,10 @@ export function ImportForm({ board, busy, isBusy, beginValidation, applyImport, 
 }) {
   const dataId = useId();
   const schemaId = useId();
+  const [list, setList] = useState(false);
+  const [lines, setLines] = useState('');
+  const [title, setTitle] = useState('');
+  const [page, setPage] = useState(0);
   const [text, setText] = useState('');
   const [schemaText, setSchemaText] = useState('');
   const [profile, setProfile] = useState<Profile>({ ...DEFAULT_PROFILE });
@@ -60,6 +67,7 @@ export function ImportForm({ board, busy, isBusy, beginValidation, applyImport, 
     validated.current = null;
     setPreview(null);
     setError('');
+    setPage(0);
     setWorking(false);
   }
   function change(update: () => void) {
@@ -91,10 +99,12 @@ export function ImportForm({ board, busy, isBusy, beginValidation, applyImport, 
       if (epoch === generation.current) { cancelJob.current = null; setWorking(false); }
     }
   }
+  const sourceBlocked = !list && (fileErrors.data || fileErrors.schema);
+  const input = list ? lines : text;
   function validate() {
-    if (isBusy() || submitting.current || fileErrors.data || fileErrors.schema) return;
+    if (isBusy() || submitting.current || sourceBlocked) return;
     invalidate();
-    if ([text, schemaText].some(value => new TextEncoder().encode(value).byteLength > LIMITS.bytes)) {
+    if ((list ? [lines] : [text, schemaText]).some(value => new TextEncoder().encode(value).byteLength > LIMITS.bytes)) {
       setError(sizeError); return;
     }
     const release = beginValidation();
@@ -124,7 +134,7 @@ export function ImportForm({ board, busy, isBusy, beginValidation, applyImport, 
         if (!finish()) return;
         if (epoch !== generation.current) return;
         if (!event.data.ok) { setError(validationError(event.data.error?.code)); return; }
-        const value = { result: event.data.result as Result, mode,
+        const value = { result: event.data.result as Result, mode: list ? 'new' as const : mode,
           scope: { boardId: currentBoard.current.id, expectedRevision: currentBoard.current.revision } };
         validated.current = value;
         setPreview(value);
@@ -138,7 +148,7 @@ export function ImportForm({ board, busy, isBusy, beginValidation, applyImport, 
         if (!finish()) return;
         if (epoch === generation.current) setError(validationError(undefined));
       };
-      worker.postMessage({ text, profile, schemaText });
+      worker.postMessage(list ? { list: true, text: lines, name: title } : { text, profile, schemaText });
     } catch { finish(); setError(validationError(undefined)); }
   }
   async function approve() {
@@ -162,10 +172,20 @@ export function ImportForm({ board, busy, isBusy, beginValidation, applyImport, 
   const disabled = applying || (busy && !working);
   return <section className="mutation-editor import-editor" aria-labelledby="import-title">
     <h2 id="import-title">Import a hierarchy</h2>
-    <p>Choose or paste JSON, validate the preview, then approve. Validation never changes the workspace.</p>
+    <p>Choose or paste JSON, or start a board from a list. Review the preview before approval. Validation never changes the workspace.</p>
     <fieldset disabled={disabled}>
       <legend className="sr-only">Import source and mapping</legend>
-      <div className="import-grid">
+      <Button variant="secondary" onClick={() => change(() => setList(!list))}>
+        {list ? 'Back to JSON' : 'Paste a list'}
+      </Button>
+      {list ? <div className="import-source">
+        <div className="mutation-field"><label>New board name<input value={title} maxLength={LIMITS.label}
+          placeholder="Imported list" onChange={event => change(() => setTitle(event.target.value))} /></label></div>
+        <div className="mutation-field"><label htmlFor={dataId}>One item per line</label>
+          <textarea id={dataId} rows={9} spellCheck={false} value={lines}
+            onChange={event => change(() => setLines(event.target.value))} /></div>
+        <p className="muted">Creates a new board. Blank lines are skipped. Repeated names stay separate. Up to 5,000 items, 240 characters each.</p>
+      </div> : <div className="import-grid">
         <div className="import-source">
           <div className="import-drop-zone" data-testid="import-drop-zone"
             onDragOver={event => { event.preventDefault(); event.dataTransfer.dropEffect = disabled ? 'none' : 'copy'; }}
@@ -206,7 +226,7 @@ export function ImportForm({ board, busy, isBusy, beginValidation, applyImport, 
             onChange={event => change(() => setMode(event.target.value as Mode))} />
           <p className="muted">Replace replaces contents. Append rejects existing IDs. Update keeps absent records. Schema-only input saves a profile on this board.</p>
         </div>
-      </div>
+      </div>}
     </fieldset>
     {working ? <p role="status">Reading or validating…</p> : null}
     {error ? <p role="alert">{error}</p> : null}
@@ -214,11 +234,16 @@ export function ImportForm({ board, busy, isBusy, beginValidation, applyImport, 
       <h3>Valid {preview.result.kind === 'schema' ? 'schema profile' : 'hierarchy'}</h3>
       <p>{preview.result.summary}</p>
       {preview.result.kind === 'board' ? <>
-        <p>{preview.result.board.nodes.length} total nodes · Showing the first {Math.min(7, preview.result.board.nodes.length)}</p>
-        <ul className="proposal-nodes">{preview.result.board.nodes.slice(0, 7).map(node => <li key={node.id}>
+        <p>{preview.result.board.nodes.length} total nodes · {page === 0 ? `Showing the first ${Math.min(7, preview.result.board.nodes.length)}` : `Showing ${page * 7 + 1}–${Math.min((page + 1) * 7, preview.result.board.nodes.length)}`}</p>
+        <ul className="proposal-nodes">{preview.result.board.nodes.slice(page * 7, page * 7 + 7).map(node => <li key={node.id}>
           <strong>{node.label}</strong> · {node.kind === 'container' ? 'Category' : 'Item'}
           <code>ID: {node.id} · Parent: {node.parentId ?? 'Workspace'}</code>
         </li>)}</ul>
+        {preview.result.board.nodes.length > 7 ? <div className="mutation-actions">
+          <Button variant="secondary" disabled={!page} onClick={() => setPage(page - 1)}>Previous items</Button>
+          <span role="status">Page {page + 1} of {Math.ceil(preview.result.board.nodes.length / 7)}</span>
+          <Button variant="secondary" disabled={(page + 1) * 7 >= preview.result.board.nodes.length} onClick={() => setPage(page + 1)}>Next items</Button>
+        </div> : null}
       </> : <p>No inventory will be created.</p>}
       {preview.result.warnings.map((warning, i) => <p key={i}>{warning}</p>)}
       {preview.result.kind === 'schema' || preview.mode !== 'new'
@@ -226,7 +251,7 @@ export function ImportForm({ board, busy, isBusy, beginValidation, applyImport, 
         : <p>Creates a new board. Undo clears its imported contents.</p>}
     </section> : <p className="muted">Validate the current inputs to enable approval.</p>}
     <div className="mutation-actions">
-      <Button disabled={busy || working || applying || fileErrors.data || fileErrors.schema || !text.trim()} onClick={validate}>Validate &amp; preview</Button>
+      <Button disabled={busy || working || applying || sourceBlocked || !input.trim()} onClick={validate}>Validate &amp; preview</Button>
       <Button disabled={busy || working || applying || !preview} onClick={() => { void approve(); }}>
         {preview?.result.kind === 'schema' ? 'Save schema profile' : 'Approve import'}</Button>
       <Button variant="secondary" disabled={applying || (busy && !working)}

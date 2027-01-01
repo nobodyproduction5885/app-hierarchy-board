@@ -1,0 +1,8 @@
+[
+  { "id": "outline", "name": "Field guide", "parentId": "series" },
+  { "id": "series", "name": "Writing projects" },
+  { "id": "maps", "name": "Maps", "parentId": "outline" },
+  { "id": "index", "name": "Index", "parentId": "outline" },
+  { "id": "art", "name": "Illustrations", "parentId": "series" },
+  { "id": "art-index", "name": "Index", "parentId": "art" }
+]
