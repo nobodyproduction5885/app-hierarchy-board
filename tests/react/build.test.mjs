@@ -78,24 +78,25 @@ test('web, connected runtime and Tauri share the default React build and develop
   assert.match(vite, /server: \{ host: '127.0.0.1', port: 3144, strictPort: true \}/);
 });
 
-test('the sole tracked product distribution exactly matches reproducible React bytes', async () => {
+test('two production builds emit the same files and bytes', async () => {
   const cwd = fileURLToPath(new URL('../../', import.meta.url));
-  const git = (...args) => execFileSync('git', args, { cwd, encoding: 'utf8', env: { ...process.env, GIT_OPTIONAL_LOCKS: '0' } }).trim();
-  const tracked = git('ls-files', '--', 'dist').split('\n');
-  const built = (await readdir(new URL('../../dist/', import.meta.url), { recursive: true, withFileTypes: true }))
+  const inventory = async () => (await readdir(new URL('../../dist/', import.meta.url), { recursive: true, withFileTypes: true }))
     .filter(entry => entry.isFile()).map(entry => relative(cwd, join(entry.parentPath, entry.name)).replaceAll('\\', '/')).sort();
-  assert.ok(tracked.includes('dist/index.html'));
-  assert.ok(tracked.includes('dist/build-info.json'));
-  assert.deepEqual(tracked.sort(), built, 'every accepted distribution file remains tracked');
-  assert.equal(git('ls-files', '--', 'dist-react'), '', 'no second product distribution');
+  const built = await inventory();
+  assert.ok(built.includes('dist/index.html'));
+  assert.ok(built.includes('dist/build-info.json'));
+  await assert.rejects(access(join(cwd, 'dist-react')), { code: 'ENOENT' });
+  const previous = new Map();
+  for (const path of built) previous.set(path, await readFile(join(cwd, path)));
+  execFileSync(process.execPath, ['scripts/build.mjs'], { cwd, timeout: 120000 });
+  assert.deepEqual(await inventory(), built);
   const info = JSON.parse(await read('../../dist/build-info.json'));
   assert.equal(info.renderer, 'react');
   assert.equal(info.builtAt, undefined);
   assert.deepEqual(Object.keys(info.files).sort(), built.filter(path => path !== 'dist/build-info.json').map(path => path.slice(5)));
   for (const path of built) {
     const bytes = await readFile(join(cwd, path));
-    const indexed = execFileSync('git', ['show', `:${path}`], { cwd });
-    assert.deepEqual(bytes, indexed, `${path}: build must reproduce the tracked product bytes`);
+    assert.deepEqual(bytes, previous.get(path), `${path}: successive builds differ`);
     if (path !== 'dist/build-info.json') assert.equal(createHash('sha256').update(bytes).digest('hex'), info.files[path.slice(5)]);
   }
   const entry = await read('../../dist/index.html');
@@ -122,5 +123,20 @@ test('React CSS resolves released/shared and app-owned tokens without override d
     assert.doesNotMatch(styles[i], /#[\da-f]{3,8}\b|\brgba?\(/i, 'literal colors/effects belong to the canvas semantic layer');
   }
   const pkg = JSON.parse(await read('../../package.json'));
-  for (const name of ['ui-tokens', 'ui-react', 'ui-icons']) assert.equal(pkg.dependencies[`@nobodyworld/${name}`], '0.1.0');
+  const lock = JSON.parse(await read('../../package-lock.json'));
+  for (const name of ['ui-tokens', 'ui-react', 'ui-icons']) {
+    const id = `@nobodyworld/${name}`;
+    const source = `file:vendor/${name}`;
+    const bundled = JSON.parse(await read(`../../vendor/${name}/package.json`));
+    const installed = JSON.parse(await read(`../../node_modules/${id}/package.json`));
+    assert.equal(pkg.dependencies[id], source);
+    assert.equal(lock.packages[''].dependencies[id], source);
+    assert.equal(lock.packages[`node_modules/${id}`].resolved, source);
+    assert.equal(lock.packages[`node_modules/${id}`].version, '0.1.1');
+    for (const manifest of [bundled, installed]) {
+      assert.equal(manifest.name, id);
+      assert.equal(manifest.version, '0.1.1');
+    }
+  }
+  execFileSync(process.execPath, ['scripts/verify-vendor.mjs'], { cwd: fileURLToPath(new URL('../../', import.meta.url)) });
 });

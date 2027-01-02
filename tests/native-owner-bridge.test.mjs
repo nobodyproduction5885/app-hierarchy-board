@@ -60,7 +60,7 @@ test('native owner bridge still applies the existing method, request and credent
   assert.match(rust, /if !METHODS\.contains\(&method\.as_str\(\)\)/, 'unsupported method refusal');
   assert.match(rust, /if payload\.to_string\(\)\.len\(\) > 5 \* 1024 \* 1024/, 'request size guard');
   assert.match(rust, /\.bearer_auth\(&state\.owner_token\)/, 'Rust-held owner credential');
-  assert.match(rust, /\.redirect\(reqwest::redirect::Policy::none\(\)\)\.no_proxy\(\)/,
+  assert.match(rust, /\.redirect\(reqwest::redirect::Policy::none\(\)\)\s*\.no_proxy\(\)/,
     'no proxy or cross-target redirects');
   assert.match(rust, /\.blocking_save_file\(\)/, 'native Save dialog owns output path');
 });

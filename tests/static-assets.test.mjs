@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createServer } from 'node:http';
 import { once } from 'node:events';
-import { readFile, mkdtemp, mkdir, writeFile, rm } from 'node:fs/promises';
+import { readFile, realpath, mkdtemp, mkdir, writeFile, rm } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
 import { join } from 'node:path';
 import { tmpdir } from 'node:os';
@@ -39,7 +39,7 @@ test('production static serving returns exact React assets and no legacy rendere
 });
 
 test('obsolete source option cannot select an alternate renderer root', async () => {
-  const root = await mkdtemp(join(tmpdir(), 'hierarchy-static-removal-'));
+  const root = await realpath(await mkdtemp(join(tmpdir(), 'hierarchy-static-removal-')));
   await mkdir(join(root, 'src'));
   await writeFile(join(root, 'index.html'), 'current root');
   await writeFile(join(root, 'src', 'index.html'), 'obsolete root');
